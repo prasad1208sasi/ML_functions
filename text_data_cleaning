@@ -1,0 +1,47 @@
+try:
+  import contractions
+except:
+  !pip install contractions
+  import contractions
+import re
+from textblob import TextBlob
+from nltk import word_tokenize
+nltk.download('punkt_tab')
+import string
+from nltk.corpus import stopwords
+nltk.download('stopwords')
+from nltk.stem import SnowballStemmer, WordNetLemmatizer
+from nltk.corpus import wordnet
+nltk.download('wordnet')
+stemmer = SnowballStemmer('english')
+lemmatizer = WordNetLemmatizer()
+def clean(doc, stem = True):
+    # 1. Correct shortforms
+    #doc = contractions.fix(doc)
+    # 2. Clean the text using regex
+    regex = r'[^a-zA-Z]'
+    doc = re.sub(regex, ' ', doc)
+    # 3. Correct Spelling
+    #blob = TextBlob(doc)
+    #doc = str(blob.correct())
+    # 4. Convert to lower case
+    doc = doc.lower()
+    # 5. Tokenize the text
+    tokens = word_tokenize(doc)
+    # 6. Removal of punctuation
+    tokens = [token for token in tokens if token not in string.punctuation]
+    # 7. Removal of stopwords
+    tokens = [token for token in tokens if token not in stopwords.words('english')]
+    # 8. Stemming or Lemmatization
+    if stem:
+        tokens = [stemmer.stem(token) for token in tokens]
+    else:
+        tokens = [lemmatizer.lemmatize(token, wordnet_pos(token)) for token in tokens]
+    return ' '.join(tokens)
+def wordnet_pos(token):
+    tag=pos_tag([token])[0][1][0]
+    tag_dic={'N':wordnet.NOUN,
+            'V':wordnet.VERB,
+            'J':wordnet.ADJ,
+            'R':wordnet.ADV}
+    return tag_dic.get(tag,wordnet.NOUN)    
